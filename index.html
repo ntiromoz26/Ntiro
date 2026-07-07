@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ntiro App</title>
+    <style>
+        /* Variáveis Globais Dinâmicas dos Perfis (Base Dark Padrão) */
+        :root {
+            --success: #81A832;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --transition-speed: 0.3s;
+            --bg-main: #0A0807;
+            --bg-surface: #141211;
+            --text-primary: #FFFFFF;
+            --text-muted: #A09E9D;
+            --bg-accent: #D4B285;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #0A0807; 
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ntiro-container {
+            background-color: var(--bg-main);
+            width: 100%;
+            max-width: 480px;
+            height: 100vh; 
+            padding: 1.5rem;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            border: none;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        /* Topo Fixo */
+        .global-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--bg-surface);
+            flex-shrink: 0;
+        }
+
+        .profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background-color: var(--bg-accent);
+            color: #000000;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold;
+        }
+
+        .btn-logout {
+            background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+
+        .btn-logout:hover { color: var(--danger); }
+
+        /* Splash Screen */
+        #splashScreen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #0A0807;
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+
+        #splashScreen h1 { font-size: 3rem; letter-spacing: 2px; color: #FFFFFF; }
+        #splashScreen .subtitle { color: #D4B285; font-size: 0.95rem; margin-top: 15px; font-weight: 600; letter-spacing: 1px; }
+
+        /* Slides Motivadores */
+        #motivationSlides {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-grow: 1;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .slide-content h2 { font-size: 1.8rem; color: var(--text-primary); margin-top: 2rem; line-height: 1.3; }
+        .slide-content p { color: var(--text-muted); margin-top: 1.5rem; font-size: 1.05rem; line-height: 1.5; }
+
+        /* Vistas Globais */
+        .app-view {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .app-view::-webkit-scrollbar { width: 4px; }
+        .app-view::-webkit-scrollbar-thumb { background: var(--bg-surface); border-radius: 4px; }
+        .app-view.active { display: flex; }
+
+        .app-header { text-align: center; margin-bottom: 1.5rem; flex-shrink: 0; }
+        .app-header h2 { font-size: 1.8rem; color: var(--text-primary); }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--bg-surface);
+            border-radius: 10px;
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-control:focus { border-color: var(--bg-accent); }
+
+        .btn-premium {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: var(--bg-accent);
+            color: #000000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            flex-shrink: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn-premium:hover { opacity: 0.9; }
+        .btn-link { background: none; border: none; color: var(--text-muted); text-decoration: underline; cursor: pointer; font-size: 0.9rem; margin-top: 1rem; font-weight: 500; flex-shrink: 0; }
+
+        .age-badge { display: inline-block; margin-top: 5px; font-size: 0.85rem; color: var(--success); font-weight: 600; }
+
+        .user-type-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 0.5rem; }
+        .user-type-option { border: 1px solid var(--bg-surface); padding: 0.6rem; border-radius: 8px; text-align: center; cursor: pointer; background-color: var(--bg-surface); font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+        .user-type-option input { margin-right: 5px; }
+
+        .code-box {
+            background-color: var(--bg-surface); color: var(--bg-accent); padding: 0.8rem; border-radius: 10px;
+            text-align: center; font-size: 1.4rem; font-weight: 700; letter-spacing: 4px; margin: 1rem 0; border: 1px solid var(--bg-surface);
+        }
+
+        /* Abas de Categorias Unificadas */
+        .category-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px; margin-bottom: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background: var(--bg-surface); border: 1px solid var(--bg-surface);
+            padding: 0.75rem 0.1rem; border-radius: 12px; cursor: pointer;
+            text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--text-muted);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .tab-btn.active { border-color: var(--bg-accent); background: var(--bg-surface); color: var(--bg-accent); }
+
+        /* Admin Nav */
+        .admin-sections-nav { display: flex; gap: 6px; margin-bottom: 1rem; overflow-x: auto; flex-shrink: 0; padding-bottom: 4px; }
+        .admin-sections-nav::-webkit-scrollbar { height: 3px; }
+        .admin-sections-nav::-webkit-scrollbar-thumb { background: var(--bg-surface); border-radius: 2px; }
+        .admin-nav-btn { background: var(--bg-surface); border: 1px solid var(--bg-surface); color: var(--text-muted); padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .admin-nav-btn.active, .admin-nav-btn:hover { border-color: var(--bg-accent); background: var(--bg-surface); color: var(--bg-accent); }
+        .badge-count { background-color: #EF4444; color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 10px; margin-left: 4px; display: inline-block; border: 1px solid rgba(255, 255, 255, 0.2); }
+
+        /* Cards e Listas */
+        .ntiro-card { background: var(--bg-surface); border: 1px solid var(--bg-surface); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; position: relative; }
+        .card-tag { display: inline-block; background: var(--bg-main); color: var(--bg-accent); font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; margin-bottom: 6px; opacity: 0.85; }
+        .card-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+        .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+        .card-row-action { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+
+        .action-select-btn { background: var(--bg-main); border: 1px solid var(--bg-accent); color: var(--bg-accent); padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer; }
+        .sub-services-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-left: 5px; border-left: 2px solid var(--bg-accent); }
+        .sub-service-item { background: var(--bg-main); padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-primary); border: 1px solid transparent; flex-wrap: wrap; gap: 6px; }
+        .sub-service-item:hover { border-color: var(--bg-accent); }
+
+        /* Linha do Tempo Logística */
+        .timeline-tracker { display: flex; justify-content: space-between; align-items: center; margin: 15px 0; background: var(--bg-main); padding: 12px; border-radius: 10px; border: 1px solid var(--bg-surface); }
+        .timeline-step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; position: relative; }
+        .timeline-step::after { content: ''; position: absolute; right: -50%; top: 10px; width: 100%; height: 2px; background: var(--bg-surface); z-index: 1; }
+        .timeline-step:last-child::after { display: none; }
+        .step-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--bg-surface); border: 2px solid var(--bg-main); z-index: 2; transition: all 0.3s; }
+        .step-label { font-size: 0.7rem; font-weight: bold; color: var(--text-muted); }
+        .timeline-step.active .step-dot { background: var(--bg-accent); box-shadow: 0 0 8px var(--bg-accent); }
+        .timeline-step.active .step-label { color: var(--bg-accent); }
+        .timeline-step.completed .step-dot { background: var(--success); }
+        .timeline-step.completed .step-label { color: var(--success); }
+
+        /* SOS Overlay */
+        .sos-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: none; justify-content: center; align-items: flex-end; z-index: 100; }
+        .sos-modal { background: var(--bg-surface); width: 100%; border-radius: 24px 24px 0 0; padding: 1.5rem; border-top: 1px solid var(--bg-surface); }
+
+        /* Tabelas */
+        .admin-table-container { width: 100%; overflow-x: auto; margin-top: 10px; background: var(--bg-main); border-radius: 8px; border: 1px solid var(--bg-surface); }
+        .admin-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8rem; }
+        .admin-table th, .admin-table td { padding: 10px 8px; border-bottom: 1px solid var(--bg-surface); color: var(--text-primary); }
+        .admin-table th { background: var(--bg-surface); color: var(--bg-accent); font-weight: 700; }
+
+        .admin-action-select {
+            background: var(--bg-main);
+            color: var(--bg-accent);
+            border: 1px solid var(--bg-accent);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            padding: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .security-footer-badge { margin-top: auto; padding: 12px 15px; background-color: var(--bg-surface); border: 1px solid var(--bg-surface); border-radius: 8px; display: flex; align-items: center; gap: 15px; }
+        .security-footer-badge .shield-icon { font-size: 1.5rem; color: var(--bg-accent); }
+        .security-footer-badge h4 { color: var(--bg-accent); margin-bottom: 4px; font-size: 14px; font-weight: bold; text-transform: uppercase; }
+        .security-footer-badge p { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+        .wallet-banner { background: var(--bg-surface); border: 1px solid var(--bg-accent); border-radius: 14px; padding: 1rem; margin-bottom: 1rem; flex-shrink: 0; }
+        .wallet-banner-highlighted-profile { border: 2px solid var(--bg-accent) !important; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .wallet-deposit-info { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 0.78rem; border-left: 3px solid var(--bg-accent); background: rgba(0,0,0,0.2); color: var(--text-muted); }
+        .gateway-badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; margin-right: 6px; text-transform: uppercase; }
+        .badge-mpesa { background-color: #81A832; color: #FFFFFF; }
+        .badge-mkesh { background-color: #EAB308; color: #000000; }
+
+        /* Chat Components */
+        .inbox-chat-container { display: flex; flex-direction: column; background: var(--bg-main); border: 1px solid var(--bg-surface); border-radius: 12px; height: 220px; margin-top: 10px; }
+        .chat-messages { flex-grow: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+        .msg-bubble { max-width: 85%; padding: 6px 10px; border-radius: 10px; font-size: 0.8rem; line-height: 1.3; }
+        .msg-admin { background: var(--bg-surface); color: var(--bg-accent); align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg-user { background: var(--bg-accent); color: #000000; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .chat-input-row { display: flex; border-top: 1px solid var(--bg-surface); background: var(--bg-surface); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+        .chat-input-row input { flex-grow: 1; background: transparent; border: none; color: var(--text-primary); padding: 8px; font-size: 0.8rem; outline: none; }
+        .btn-chat-send { background: none; border: none; color: var(--bg-accent); padding: 0 12px; font-weight: bold; cursor: pointer; }
+
+        .admin-tab-content, .worker-tab-content { display: none; flex-direction: column; flex-grow: 1; }
+        .admin-tab-content.active, .worker-tab-content.active { display: flex; }
+        .profile-options-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .profile-option-item { background: var(--bg-surface); border: 1px solid var(--bg-surface); border-radius: 12px; padding: 1rem; }
+        .profile-option-trigger { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .profile-option-trigger h4 { font-size: 0.95rem; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+        .profile-option-content { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--bg-surface); font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+        .status-badge-lock { background: rgba(212, 178, 133, 0.15); color: var(--bg-accent); border: 1px solid var(--bg-accent); padding: 2px 6px; border-radius: 4px; font-weight: bold; text-transform: uppercase; }
+
+        .bi-vault-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .bi-vault-item { background: var(--bg-main); border: 1px solid var(--bg-surface); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .bi-info-block h5 { color: var(--text-primary); font-size: 0.85rem; }
+        .bi-info-block p { color: var(--text-muted); font-size: 0.75rem; }
+        .size-indicator { font-size: 0.75rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .size-ok { background: rgba(129, 168, 50, 0.15); color: var(--success); border: 1px solid var(--success); }
+
+        .push-simulation-box { display: none; background: var(--bg-surface); border: 1px solid var(--bg-accent); border-radius: 12px; padding: 12px; margin-top: 10px; text-align: left; }
+        .push-actions { display: flex; gap: 10px; margin-top: 8px; }
+        .service-history-item { background: var(--bg-main); border: 1px solid var(--bg-surface); border-radius: 8px; padding: 10px; margin-bottom: 8px; font-size: 0.85rem; }
+        
+        .theme-indicator-badge {
+            font-size: 0.65rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;
+            padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.3); color: var(--bg-accent);
+        }
+
+        /* FEEDBACK CYBER-MAPUTO */
+        .feedback-list-container { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 420px; padding-right: 4px; }
+        .feedback-card-cyber { background: var(--bg-main); border: 1px solid var(--bg-surface); border-left: 4px solid var(--bg-accent); border-radius: 12px; padding: 1rem; position: relative; }
+        .feedback-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .feedback-user-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+        .feedback-task-badge { font-size: 0.72rem; font-weight: 700; background: var(--bg-surface); color: var(--bg-accent); padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+        .feedback-score-stars { color: var(--warning); font-size: 0.85rem; margin-bottom: 4px; font-weight: bold; }
+        .feedback-message-body { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px; word-wrap: break-word; }
+        .feedback-card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-muted); border-top: 1px dashed var(--bg-surface); padding-top: 6px; }
+        .feedback-intent-tag { font-weight: 600; padding: 1px 4px; border-radius: 3px; font-size: 0.68rem; }
+        .intent-sim { background: rgba(129, 168, 50, 0.15); color: var(--success); }
+        .intent-depois { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .intent-nao { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <div class="ntiro-container">
+        
+        <div id="splashScreen">
+            <h1>Ntiro</h1>
+            <div class="subtitle">feito de Moçambique para Moçambique</div>
+        </div>
+
+        <div class="global-header" id="globalHeader" style="display: none;">
+            <div class="profile-badge">
+                <div class="avatar" id="userAvatar">U</div>
+                <div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 5px;">
+                        PLATAFORMA NTIRO <span id="lblActiveProfile" class="theme-indicator-badge">...</span>
+                    </p>
+                    <p style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);" id="welcomeUser">Olá, Utilizador!</p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()" title="Terminar Sessão">➔</button>
+        </div>
+
+        <div id="motivationSlides">
+            <div class="slide-content">
+                <h2>Encontre microtrabalhos rápidos perto de si</h2>
+                <p>Gere o seu próprio dinheiro localmente, sem precisar de percorrer longa distância na sua região.</p>
+            </div>
+            <div>
+                <button class="btn-premium" id="btnNextSlide">Seguinte</button>
+            </div>
+        </div>
+
+        <div id="initialQuestionView" class="app-view">
+            <div class="app-header" style="margin-top: auto; margin-bottom: auto; width: 100%;">
+                <h2>Bem-vindo ao Ntiro</h2>
+                <p style="color: var(--text-muted); margin-top: 10px;">A plataforma de tarefas locais rápidas.</p>
+                <div style="margin-top: 2.5rem; display: flex; flex-direction: column; gap: 15px;">
+                    <button class="btn-premium" onclick="showView('loginView')">Já tenho registo (Entrar)</button>
+                    <button class="btn-premium" style="background-color: var(--bg-surface); color: var(--bg-accent);" onclick="showView('registerView')">Cadastre-se aqui</button>
+                </div>
+            </div>
+
+            <div class="security-footer-badge" style="margin-bottom: 0.5rem;">
+                <div class="shield-icon">🛡️</div>
+                <div>
+                    <h4>Protocolo Seguro Ativo</h4>
+                    <p>Plataforma Corporativa © 2026. Segurança Anti-Fraude Activa</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="registerView" class="app-view">
+            <div class="app-header"><h2>Criar Conta</h2></div>
+
+            <div class="ntiro-card" style="margin-bottom: 1.5rem; padding: 1rem;">
+                <p style="color: var(--bg-accent); font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">🛡️ GARANTIAS DE SEGURANÇA NTIRO</p>
+                <ul style="color: var(--text-muted); font-size: 0.8rem; list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 6px;">
+                    <li style="display: flex; align-items: flex-start; gap: 6px;"><span style="color: var(--bg-accent);">✓</span> <span><strong>Validação Interna Protegida:</strong> Códigos aleatórios em tempo real na app.</span></li>
+                    <li style="display: flex; align-items: flex-start; gap: 6px;"><span style="color: var(--bg-accent);">✓</span> <span><strong>Verificação de Identidade:</strong> Auditoria baseada no Bilhete de Identidade anexo para proteção.</span></li>
+                </ul>
+            </div>
+
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group"><label>Nome Completo</label><input type="text" id="regName" class="form-control" required placeholder="Seu nome completo"></div>
+                <div class="form-group"><label>Data de Nascimento</label><input type="date" id="regBirthdate" class="form-control" required onchange="calculateAge()"><span id="ageViewer" class="age-badge"></span></div>
+                <div class="form-group"><label>Local de Morada Exacto (Bairro/Avenida)</label><input type="text" id="regAddress" class="form-control" required placeholder="Ex: Av. 24 de Julho, Maputo..."></div>
+                <div class="form-group"><label>Anexo do Bilhete de Identidade (Obrigatório)</label><input type="file" id="regBiFile" class="form-control" required accept="image/*" style="color: var(--text-muted);" onchange="validateBiFileSize(this)"></div>
+                <div class="form-group">
+                    <label>Tipo de Utilizador</label>
+                    <div class="user-type-group">
+                        <label class="user-type-option"><input type="radio" name="utype" value="Particular" checked> Particular</label>
+                        <label class="user-type-option"><input type="radio" name="utype" value="Empresa"> Empresa</label>
+                        <label class="user-type-option"><input type="radio" name="utype" value="Comercial"> Comercial</label>
+                        <label class="user-type-option"><input type="radio" name="utype" value="Trabalhador"> Trabalhador</label>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 15px;"><label>Palavra-passe</label><input type="password" id="regPassword" class="form-control" placeholder="Defina a sua palavra-passe" required></div>
+                <div class="form-group" style="margin-top: 15px; margin-bottom: 20px;"><label>Confirmar Palavra-passe</label><input type="password" id="regConfirmPassword" class="form-control" placeholder="Repita a palavra-passe" required></div>
+                <button type="submit" class="btn-premium">Avançar para Validação</button>
+                <button type="button" class="btn-link" onclick="showView('initialQuestionView')">Voltar</button>
+            </form>
+        </div>
+
+        <div id="otpView" class="app-view">
+            <div class="app-header">
+                <h2>Validação Interna</h2>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">Utilize o código gerado de forma segura pelo Ntiro</p>
+            </div>
+            <div id="otpCodeBox" class="code-box">------</div>
+            <div class="form-group"><input type="text" id="otpInput" class="form-control" placeholder="Introduza o código acima" style="text-align: center; letter-spacing: 2px;" maxlength="6"></div>
+            <button class="btn-premium" onclick="verifyOTP()">Verificar e Concluir</button>
+        </div>
+
+        <div id="loginView" class="app-view">
+            <div class="app-header"><h2>Entrar no Ntiro</h2></div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group"><label>Usuário, Tipo ou Admin</label><input type="text" id="loginUser" class="form-control" placeholder="Nome do usuário" required></div>
+                <div class="form-group"><label>Palavra-passe</label><input type="password" id="loginPass" class="form-control" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-premium">Entrar</button>
+                <button type="button" class="btn-link" onclick="showView('initialQuestionView')">Voltar ao início</button>
+            </form>
+        </div>
+
+        <div id="clientDashboardView" class="app-view">
+            <div style="background: var(--bg-surface); border: 1px solid var(--bg-surface); border-radius: 14px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                <span style="color: var(--success);">📍</span>
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">CONTRATAÇÃO REGIONAL: <span style="color: var(--text-primary);">Maputo / Matola</span></span>
+            </div>
+
+            <div class="category-tabs" id="dashboardTabs" style="margin-top: 0.5rem;">
+                <button class="tab-btn active" id="tabServicos" onclick="filterCategory('servicos')">Serviços</button>
+                <button class="tab-btn" id="tabEntrega" onclick="filterCategory('entrega')">Logística</button>
+                <button class="tab-btn" id="tabSuporte" onclick="filterCategory('suporte')">Suporte</button>
+                <button class="tab-btn" id="tabClientPerfil" onclick="filterCategory('perfil')">👤 Perfil</button>
+            </div>
+
+            <div id="clientDynamicContent">
+                <div id="storeList" style="width: 100%;"></div>
+
+                <div id="deliveryTrackingSection" style="width: 100%; display: none;">
+                    <div class="ntiro-card">
+                        <span class="card-tag">Rastreio de Logística Simplificado</span>
+                        <h4 class="card-title">Fluxo de Entrega de Bens</h4>
+                        <div class="timeline-tracker" id="logisticsTimeline">
+                            <div class="timeline-step completed" id="step1">
+                                <div class="step-dot"></div>
+                                <span class="step-label">Pedido</span>
+                            </div>
+                            <div class="timeline-step active" id="step2">
+                                <div class="step-dot"></div>
+                                <span class="step-label">A caminho</span>
+                            </div>
+                            <div class="timeline-step" id="step3">
+                                <div class="step-dot"></div>
+                                <span class="step-label">Entregue</span>
+                            </div>
+                        </div>
+                        <button class="btn-premium" style="font-size: 0.8rem; padding: 0.5rem;" onclick="avancarLogistica()">Simular Avanço de Fluxo</button>
+                    </div>
+                </div>
+
+                <div id="clientInboxContainer" class="ntiro-card" style="padding: 0.75rem; margin-top: 10px; width: 100%; display: none;">
+                    <span class="card-tag">💬 Suporte &amp; Mensagens Hub</span>
+                    <div class="inbox-chat-container">
+                        <div class="chat-messages" id="clientChatMessages"></div>
+                        <div class="chat-input-row">
+                            <input type="text" id="clientChatInput" placeholder="Escreva ao Admin Hub...">
+                            <button class="btn-chat-send" onclick="sendClientMessage()">➔</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="clientProfileSection" style="display: none; flex-direction: column; gap: 10px;">
+                <div id="profileHighlightedWalletTarget"></div>
+
+                <p style="font-size: 0.75rem; font-weight: 700; color: var(--bg-accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.2rem;">Definições de Conta</p>
+                <div class="profile-options-list">
+                    <div class="profile-option-item">
+                        <div class="profile-option-trigger" onclick="toggleOption('client-opt-notif')">
+                            <h4>🎨 Tema Customizável (Dark Base)</h4>
+                            <span class="status-badge-lock">Personalizar</span>
+                        </div>
+                        <div id="client-opt-notif" class="profile-option-content" style="display: none;">
+                            <p style="margin-bottom: 8px;">Escolha o seu tema visual preferido:</p>
+                            <select id="themeSelector" class="form-control" style="padding: 0.4rem; font-size: 0.85rem;" onchange="gerenciarSelecaoTema(this.value)">
+                                <option value="classico">🟤 Ntiro Dark Classic</option>
+                                <option value="midnight">🔵 Midnight Cyber Blue</option>
+                                <option value="forest">🟢 Deep Emerald Forest</option>
+                                <option value="aleatorio">🎲 Aleatório (Surpreenda-me)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="workerDashboardView" class="app-view">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 1.25rem; flex-shrink: 0;">
+                <button class="tab-btn active" id="btnTabCod" onclick="switchWorkerTab('codigo')">🔑 Código</button>
+                <button class="tab-btn" id="btnTabServicos" onclick="switchWorkerTab('servicos')">💼 Trabalhos</button>
+                <button class="tab-btn" id="btnTabPerfil" onclick="switchWorkerTab('perfil')">👤 Perfil</button>
+                <button class="tab-btn" id="btnTabWorkerInbox" onclick="switchWorkerTab('inbox')">💬 Inbox</button>
+            </div>
+
+            <div id="contentWorkerCodigo" class="worker-tab-content active">
+                <div class="ntiro-card" style="text-align: center;">
+                    <span class="card-tag">Validação de Entrega por Código Único</span>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">A verificação de segurança é efetuada através do código gerado aleatoriamente pela app.</p>
+                    <div id="workerOtpCodeDisplay" style="font-size: 2.2rem; font-weight: 700; color: var(--bg-accent); letter-spacing: 4px; margin: 1rem 0;">------</div>
+                    <button class="btn-premium" style="font-size: 0.85rem;" onclick="gerarNovoCodigoWorker()">Gerar Novo Código</button>
+                </div>
+
+                <div id="workerPushSimulation" class="push-simulation-box">
+                    <p style="color: var(--bg-accent); font-weight: bold; font-size: 0.85rem;">🔔 NOVO PEDIDO RECEBIDO PUSH</p>
+                    <p id="workerPushDetails" style="font-size: 0.8rem; color: var(--text-primary); margin-top: 4px; line-height: 1.4;"></p>
+                    <div class="push-actions">
+                        <button class="btn-premium" style="background: var(--success); margin: 0; padding: 0.5rem;" onclick="responderPedidoPush(true)">Aceitar</button>
+                        <button class="btn-premium" style="background: var(--danger); margin: 0; padding: 0.5rem;" onclick="responderPedidoPush(false)">Recusar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="contentWorkerServicos" class="worker-tab-content">
+                <div id="feedbackSurveySection" class="ntiro-card" style="display: none; padding: 1.25rem; border: 1px solid var(--bg-accent); margin-bottom: 1rem;">
+                    <span class="card-tag" style="background: rgba(212, 178, 133, 0.15); color: var(--bg-accent);">📊 Sondagem de Melhoria</span>
+                    <h4 class="card-title" style="margin-bottom: 8px;">Queremos ouvir a sua opinião!</h4>
+                    <p class="card-desc" style="margin-bottom: 12px;">Parabéns por concluir a sua tarefa gratuita. Ajude-nos a melhorar o Ntiro em Maputo e Matola.</p>
+                    
+                    <form id="feedbackForm" onsubmit="submeterFeedback(event)">
+                        <div class="form-group">
+                            <label>1. Como avalia a facilidade do aplicativo?</label>
+                            <select id="feedSatisfacao" class="form-control" required>
+                                <option value="" disabled selected>Escolha uma opção...</option>
+                                <option value="5">Excelente (★★★★★)</option>
+                                <option value="4">Bom (★★★★☆)</option>
+                                <option value="3">Razoável (★★★☆☆)</option>
+                                <option value="1">Confuso (★☆☆☆☆)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>2. Pretende efetuar o depósito mínimo para continuar a receber tarefas?</label>
+                            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+                                <label style="font-size: 0.85rem; color: var(--text-primary); cursor: pointer;">
+                                    <input type="radio" name="feedDeposito" value="sim_ja" required> Sim, pretendo carregar já
+                                </label>
+                                <label style="font-size: 0.85rem; color: var(--text-primary); cursor: pointer;">
+                                    <input type="radio" name="feedDeposito" value="sim_depois"> Sim, mas noutro momento
+                                </label>
+                                <label style="font-size: 0.85rem; color: var(--text-primary); cursor: pointer;">
+                                    <input type="radio" name="feedDeposito" value="nao_duvida"> Tenho dúvidas se vale a pena
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>3. Alguma sugestão ou crítica para o Autor? (Opcional)</label>
+                            <input type="text" id="feedComentario" class="form-control" placeholder="Escreva aqui...">
+                        </div>
+
+                        <button type="submit" class="btn-premium" style="margin-top: 10px;">Enviar Opinião</button>
+                    </form>
+                </div>
+
+                <div class="ntiro-card" style="padding: 0.75rem; flex-grow: 1; display: flex; flex-direction: column;">
+                    <h4 style="color: var(--bg-accent); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 10px;">💼 Registo de Tarefas Concluídas</h4>
+                    <div id="workerServicesHistoryContainer" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex-grow: 1;">
+                        <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; margin-top: 20px;">Nenhuma tarefa gravada de momento.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="contentWorkerPerfil" class="worker-tab-content">
+                <div class="wallet-banner">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span class="card-tag" style="background: rgba(129,168,50,0.15); color: var(--success); margin: 0;">💼 Carteira Digital</span>
+                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--bg-accent);" id="lblWorkerSaldoReal">0.00 MT</span>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-primary); line-height: 1.4; margin-bottom: 10px;" id="lblWorkerPromoStatus">
+                        Carregando estatuto promocional...
+                    </p>
+                    <div class="wallet-deposit-info" style="border-left-color: var(--warning); background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px;">
+                        <p style="color: var(--text-primary); font-weight: bold; font-size: 0.8rem; margin-bottom: 6px;">⚠️ AVISO DE CARREGAMENTO OFICIAL</p>
+                        <p style="font-size: 0.75rem; line-height: 1.4; margin-bottom: 6px;">Para continuar a usar os serviços da plataforma após o período promocional gratuito, realize o carregamento para:</p>
+                        <p style="font-size: 0.75rem; margin-bottom: 4px;"><span class="gateway-badge badge-mpesa">M-Pesa</span> <strong>846771816</strong></p>
+                        <p style="font-size: 0.75rem; margin-bottom: 8px;"><span class="gateway-badge badge-mkesh">mKesh</span> <strong>829336878</strong></p>
+                        <p style="font-size: 0.75rem; color: var(--bg-accent); font-weight: bold; border-top: 1px dashed var(--bg-surface); padding-top: 6px;">Sugestão de Recarga Mínima (Trabalhador): 200,00 MT</p>
+                    </div>
+                </div>
+
+                <p style="font-size: 0.75rem; font-weight: 700; color: var(--bg-accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.75rem;">Definições</p>
+                <div class="profile-options-list">
+                    <div class="profile-option-item">
+                        <div class="profile-option-trigger" onclick="toggleOption('worker-opt-notif')">
+                            <h4>🔔 Alertas de Trabalho</h4>
+                            <span class="status-badge-lock">Ativo</span>
+                        </div>
+                        <div id="worker-opt-notif" class="profile-option-content" style="display: none;">
+                            <p style="color: var(--success); font-weight: 600;">Avisos Push Ligados para Maputo/Matola.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="contentWorkerInbox" class="worker-tab-content">
+                <div class="ntiro-card" style="padding: 0.75rem;">
+                    <span class="card-tag">💬 Conversa com Admin Hub</span>
+                    <div class="inbox-chat-container">
+                        <div class="chat-messages" id="workerChatMessages"></div>
+                        <div class="chat-input-row">
+                            <input type="text" id="workerChatInput" placeholder="Escreva ao Administrador...">
+                            <button class="btn-chat-send" onclick="sendWorkerMessage()">➔</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-premium" style="background: var(--danger); color: #FFF; margin-top: auto;" onclick="openSOS()">⚠️ Painel SOS</button>
+        </div>
+
+        <div id="adminDashboardView" class="app-view">
+            <div class="ntiro-card" style="margin-bottom: 0.5rem; padding: 1rem;">
+                <span class="card-tag">Painel Corporativo Admin</span>
+                <h3 style="margin-top: 2px; font-size: 1.1rem;">Gestão de Contas, Ficheiros BI &amp; Feedbacks</h3>
+            </div>
+
+            <div class="admin-sections-nav">
+                <button class="admin-nav-btn active" id="navBtnUsers" onclick="switchAdminTab('secUtilizadores')">👥 Utilizadores</button>
+                <button class="admin-nav-btn" id="navBtnBiVault" onclick="switchAdminTab('secBiVault')">📁 Arquivo BI</button>
+                <button class="admin-nav-btn" id="navBtnFeedbacks" onclick="switchAdminTab('secFeedbacks')">📊 Feedbacks</button>
+                <button class="admin-nav-btn" id="navBtnRecharge" onclick="switchAdminTab('secRecarregamento')">💰 Recarregamentos</button>
+                <button class="admin-nav-btn" id="navBtnAdminChat" onclick="switchAdminTab('secAdminChat')">💬 Inbox <span id="admin-inbox-badge" class="badge-count" style="display: none;">0</span></button>
+            </div>
+
+            <div id="secUtilizadores" class="admin-tab-content active">
+                <div class="ntiro-card" style="padding: 0.75rem; margin-bottom: 0.5rem; flex-grow: 1; display: flex; flex-direction: column;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <h4 style="color: var(--bg-accent); font-size: 0.8rem; text-transform: uppercase; margin: 0;">👥 Utilizadores Cadastrados</h4>
+                        <button id="btnRefreshUsers" style="background: transparent; border: none; color: var(--bg-accent); font-size: 1rem; cursor: pointer;" onclick="renderAdminUsers()">🔄</button>
+                    </div>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead><tr><th>ID</th><th>Nome</th><th>Tipo</th><th>Estado</th><th>Acções</th></tr></thead>
+                            <tbody id="adminUsersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="secBiVault" class="admin-tab-content">
+                <div class="ntiro-card" style="padding: 0.75rem; margin-bottom: 0.5rem; flex-grow: 1;">
+                    <h4 style="color: var(--bg-accent); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">📁 Repositório de Documentos BI</h4>
+                    <div class="bi-vault-grid" id="adminBiVaultContainer"></div>
+                </div>
+            </div>
+
+            <div id="secFeedbacks" class="admin-tab-content">
+                <div class="ntiro-card" style="padding: 0.75rem; margin-bottom: 0.5rem; flex-grow: 1; display: flex; flex-direction: column;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                        <h4 style="color: var(--bg-accent); font-size: 0.8rem; text-transform: uppercase; margin: 0;">📊 Sondagens e Opiniões (A-Z)</h4>
+                        <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: bold;">Ordenação Alfabética Ativa</span>
+                    </div>
+                    <div class="feedback-list-container" id="adminFeedbackContainer"></div>
+                </div>
+            </div>
+
+            <div id="secRecarregamento" class="admin-tab-content">
+                <div class="ntiro-card" style="padding: 0.75rem; margin-bottom: 0.5rem;">
+                    <h4 style="color: var(--bg-accent); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">💰 Recarregamento de Conta</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                        <input type="number" id="rechargeUserId" class="form-control" placeholder="ID" style="padding: 0.4rem; font-size: 0.8rem;">
+                        <input type="number" id="rechargeAmount" class="form-control" placeholder="Valor (MT)" style="padding: 0.4rem; font-size: 0.8rem;">
+                    </div>
+                    <input type="text" id="rechargeTxCode" class="form-control" placeholder="Código de Transação" style="padding: 0.4rem; font-size: 0.8rem; margin-bottom: 6px;">
+                    <button class="btn-premium" style="margin:0; padding: 0.5rem; font-size: 0.85rem;" onclick="processAdminRecharge()">Confirmar Saldo</button>
+                </div>
+            </div>
+
+            <div id="secAdminChat" class="admin-tab-content">
+                <div class="ntiro-card" style="padding: 0.75rem; margin-bottom: 0.5rem; flex-grow: 1; display: flex; flex-direction: column;">
+                    <h4 style="color: var(--bg-accent); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">💬 Inbox de Mensagens</h4>
+                    <div style="margin-bottom: 10px;">
+                        <select id="adminChatUserSelector" class="form-control" style="padding: 0.4rem; font-size: 0.85rem;" onchange="abrirChatNoAdmin(parseInt(this.value))">
+                            <option value="">Selecione um remetente...</option>
+                        </select>
+                    </div>
+                    <div class="inbox-chat-container" style="flex-grow: 1; height: auto;">
+                        <div class="chat-messages" id="adminChatMessages"></div>
+                        <div class="chat-input-row">
+                            <input type="text" id="idAdminChatInput" placeholder="Escreva a resposta..." disabled>
+                            <button class="btn-chat-send" id="adminChatSendBtn" onclick="sendAdminMessage()" disabled>➔</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="logout();" class="btn-premium" style="background-color: var(--bg-surface); color: var(--bg-accent); margin-top: auto;">Sair do Painel Admin</button>
+        </div>
+
+        <div class="sos-overlay" id="sosModal">
+            <div class="sos-modal">
+                <h3 style="color: var(--danger); margin-bottom: 1rem;">🚨 PAINEL SOS NTIRO</h3>
+                <button class="btn-premium" onclick="closeSOS()">Fechar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CORE FINANCEIRO NTIRO ---
+        const NtiroFinance = {
+            CONFIG: {
+                TAXA_PADRAO: 50.00,
+                LIMITE_GRATUITO: 1,
+                SALDO_MINIMO_RECARGA: 200.00
+            },
+            inicializarCamposFinanceiros(usuario) {
+                if (usuario.saldo_mt === undefined) usuario.saldo_mt = 0.00;
+                if (usuario.tarefas_gratuitas_restantes === undefined) usuario.tarefas_gratuitas_restantes = this.CONFIG.LIMITE_GRATUITO;
+                if (usuario.modo_pago_active === undefined) usuario.modo_pago_active = false;
+            },
+            validarAcessoNovaTarefa(idUtilizador) {
+                const db = obterBancoCentral();
+                const usuario = db.find(u => u.id === idUtilizador);
+                if (!usuario) return false;
+                
+                this.inicializarCamposFinanceiros(usuario);
+                if (!usuario.modo_pago_active && usuario.tarefas_gratuitas_restantes > 0) return true;
+                if (usuario.saldo_mt < this.CONFIG.TAXA_PADRAO) {
+                    SistemaAlertas.avisoSeguranca(
+                        `Período gratuito concluído. Saldo insuficiente para aceitar novas tarefas (${usuario.saldo_mt.toFixed(2)} MT). \n` +
+                        `Por favor, realize uma recarga mínima de M-Pesa/mKesh e solicite aprovação.`
+                    );
+                    return false;
+                }
+                return true;
+            },
+            debitarTarefaConcluida(idTrabalhador, idTarefa) {
+                let db = obterBancoCentral();
+                let usuario = db.find(u => u.id === idTrabalhador);
+                if (!usuario) return { sucesso: false, motivo: "Usuário não encontrado" };
+
+                this.inicializarCamposFinanceiros(usuario);
+                let valorCobrado = 0.00;
+
+                if (!usuario.modo_pago_active && usuario.tarefas_gratuitas_restantes > 0) {
+                    usuario.tarefas_gratuitas_restantes -= 1;
+                    if (usuario.tarefas_gratuitas_restantes === 0) usuario.modo_pago_active = true;
+                } else {
+                    if (usuario.saldo_mt >= this.CONFIG.TAXA_PADRAO) {
+                        usuario.saldo_mt -= this.CONFIG.TAXA_PADRAO;
+                        valorCobrado = this.CONFIG.TAXA_PADRAO;
+                    } else {
+                        usuario.estado = "Suspenso";
+                        salvarNoBancoCentral(db);
+                        SistemaAlertas.erroValidacao("Saldo insuficiente. Conta suspensa para auditoria.");
+                        return { sucesso: false, motivo: "Inconsistência de saldo" };
+                    }
+                }
+                salvarNoBancoCentral(db);
+                return { sucesso: true, valor_debitado: valorCobrado };
+            }
+        };
+
+        // --- ENGINE DE ÁUDIO ---
+        const AudioSynthesizer = {
+            ctx: null,
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+            playTone(freq, duration, type = 'sine', targetVolume = 0.1) {
+                this.init();
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0, this.ctx.currentTime);
+                    gain.gain.linearRampToValueAtTime(targetVolume, this.ctx.currentTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(); osc.stop(this.ctx.currentTime + duration);
+                } catch(e) {}
+            },
+            triggerSuccess(perfilId) {
+                this.init();
+                if (perfilId === 'classico') {
+                    this.playTone(261.63, 0.3, 'sine', 0.12);
+                    setTimeout(() => this.playTone(329.63, 0.3, 'sine', 0.12), 100);
+                } else if (perfilId === 'midnight') {
+                    this.playTone(440, 0.15, 'triangle', 0.15);
+                    setTimeout(() => this.playTone(554.37, 0.15, 'triangle', 0.15), 60);
+                } else if (perfilId === 'forest') {
+                    this.playTone(196.00, 0.4, 'triangle', 0.08);
+                }
+            },
+            triggerAlert(perfilId) {
+                this.init();
+                if (perfilId === 'classico') this.playTone(150, 0.25, 'sine', 0.15);
+                else if (perfilId === 'midnight') {
+                    this.playTone(523.25, 0.1, 'sine', 0.1);
+                    setTimeout(() => this.playTone(659.25, 0.1, 'sine', 0.1), 50);
+                } else if (perfilId === 'forest') this.playTone(220, 0.3, 'sine', 0.06);
+            }
+        };
+
+        const perfisInterface = {
+            classico: { id: "classico", nome: "Dark Classic", theme: { bg: "#0A0807", surface: "#161311", primary: "#FFFFFF", muted: "#A09E9D", accent: "#D4B285" } },
+            midnight: { id: "midnight", nome: "Midnight Blue", theme: { bg: "#060B14", surface: "#101A2B", primary: "#F1F5F9", muted: "#64748B", accent: "#3B82F6" } },
+            forest: { id: "forest", nome: "Emerald Forest", theme: { bg: "#040D0A", surface: "#0B1F18", primary: "#ECFDF5", muted: "#667085", accent: "#10B981" } }
+        };
+
+        let perfilAtualAtivo = "classico";
+        let isAleatorioAtivo = false;
+
+        function gerenciarSelecaoTema(valor) {
+            if (valor === 'aleatorio') { isAleatorioAtivo = true; localStorage.setItem('ntiro_theme_mode', 'aleatorio'); aplicarPerfilAleatorio(); }
+            else { isAleatorioAtivo = false; localStorage.setItem('ntiro_theme_mode', valor); setAppThemeProfile(valor); AudioSynthesizer.triggerSuccess(valor); }
+        }
+
+        function aplicarPerfilAleatorio() {
+            const chaves = Object.keys(perfisInterface);
+            setAppThemeProfile(chaves[Math.floor(Math.random() * chaves.length)]);
+        }
+
+        function setAppThemeProfile(perfilId) {
+            const perfil = perfisInterface[perfilId]; if(!perfil) return;
+            perfilAtualAtivo = perfilId; const root = document.documentElement;
+            root.style.setProperty('--bg-main', perfil.theme.bg);
+            root.style.setProperty('--bg-surface', perfil.theme.surface);
+            root.style.setProperty('--text-primary', perfil.theme.primary);
+            root.style.setProperty('--text-muted', perfil.theme.muted);
+            root.style.setProperty('--bg-accent', perfil.theme.accent);
+            const lbl = document.getElementById('lblActiveProfile'); if(lbl) lbl.innerText = isAleatorioAtivo ? `🎲 ${perfil.nome}` : perfil.nome;
+        }
+
+        // --- BANCO DE DADOS GLOBAL CENTRALIZADO ---
+        function obterBancoCentral() {
+            const bd = localStorage.getItem('BD_CENTRAL_NTIRO');
+            if (!bd) {
+                const dadosIniciais = [
+                    { id: 101, nome: "Charles M.", tipo: "Trabalhador", estado: "Ativo", biTamanho: "112 KB", pass: "123", is_online: true, saldo_mt: 0.00, tarefas_gratuitas_restantes: 1, modo_pago_active: false },
+                    { id: 102, nome: "Ancha S.", tipo: "Particular", estado: "Ativo", biTamanho: "94 KB", pass: "123", is_online: false, saldo_mt: 0.00, tarefas_gratuitas_restantes: 1, modo_pago_active: false }
+                ];
+                localStorage.setItem('BD_CENTRAL_NTIRO', JSON.stringify(dadosIniciais));
+                return dadosIniciais;
+            }
+            return JSON.parse(bd);
+        }
+
+        function salvarNoBancoCentral(lista) { localStorage.setItem('BD_CENTRAL_NTIRO', JSON.stringify(lista)); }
+
+        function obterFeedbacksBanco() {
+            const fds = localStorage.getItem('BD_FEEDBACKS_NTIRO');
+            if (!fds) {
+                const mockFeedbacks = [
+                    { nomeUser: "Ancha S.", tarefa: "Limpeza de quintal", satisfacao: 5, intencao_deposito: "sim_ja", comentario: "Muito intuitivo em Maputo, gostei da rapidez.", criado_em: "06/07/2026" },
+                    { nomeUser: "Charles M.", tarefa: "Troca de filtros", satisfacao: 4, intencao_deposito: "sim_depois", comentario: "A tarefa gratuita integrada ajudou-me imenso.", criado_em: "06/07/2026" }
+                ];
+                localStorage.setItem('BD_FEEDBACKS_NTIRO', JSON.stringify(mockFeedbacks));
+                return mockFeedbacks;
+            }
+            return JSON.parse(fds);
+        }
+
+        function salvarFeedbackBanco(novoFeedback) {
+            const lista = obterFeedbacksBanco(); lista.push(novoFeedback);
+            localStorage.setItem('BD_FEEDBACKS_NTIRO', JSON.stringify(lista));
+        }
+
+        let baseServicosMãe = [
+            { id: "s1", titulo: "Recolha de Lixo e Resíduos", desc: "Gestão estruturada de descarte e limpezas gerais na região.", subs: ["Limpeza de quintal", "Lavagem de loiça", "Retirada do lixo", "Limpeza geral após eventos", "Lavar os cães"] },
+            { id: "s2", titulo: "Manutenção Automóvel", desc: "Diagnósticos e substituição mecânica rápida ao domicílio.", subs: ["Troca de filtros", "Verificação de velas", "Limpeza de injetores", "Lavagem da viatura", "Polimento"] },
+            { id: "s3", titulo: "Reparos Elétricos e Hidráulicos", desc: "Resolução rápida para curto-circuitos ou infiltrações domésticas.", subs: ["Troca de disjuntor", "Reparo de torneiras", "Instalação de lâmpadas"] },
+            { id: "s4", titulo: "Compra e entrega", desc: "Especifique os seus itens e faça encomendas urgentes para entrega local.", subs: ["Nova Requisição de Compra"] }
+        ];
+
+        let servicosConcluidosTrabalhador = [];
+        let dadosClienteAtivo = { nome: "", tipo: "Particular", localizacaoExata: "" };
+        let objetoCadastroTemporario = null; 
+        let pedidoAtualSobFiltro = {};
+        let mensagensInbox = [{ idInscrito: 101, remetente: "user", texto: "O código de validação interna atualizou de forma fluida?", lida: false }];
+        const SistemaAlertas = {
+            erroValidacao(msg) { AudioSynthesizer.triggerAlert(perfilAtualAtivo); alert(`❌ Erro: ${msg}`); },
+            sucessoGeral(msg) { AudioSynthesizer.triggerSuccess(perfilAtualAtivo); alert(`✅ ${msg}`); },
+            avisoSeguranca(msg) { AudioSynthesizer.triggerAlert(perfilAtualAtivo); alert(`⚠️ Alerta: ${msg}`); }
+        };
+        let idUtilizadorChatAtivoAdmin = null;
+        let logisticaStatusAtual = 2; 
+
+        function gerarCodigoValidacao() {
+            const codigo = Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('ntiro_validation_code', codigo);
+            return codigo;
+        }
+
+        function gerarNovoCodigoWorker() {
+            document.getElementById('workerOtpCodeDisplay').innerText = gerarCodigoValidacao();
+            SistemaAlertas.sucessoGeral("Novo código de validação interna gerado!");
+        }
+
+        function calculateAge() {
+            const birthdate = document.getElementById('regBirthdate').value; if(!birthdate) return;
+            document.getElementById('ageViewer').innerText = (new Date().getFullYear() - new Date(birthdate).getFullYear()) + " Anos";
+        }
+
+        function validateBiFileSize(input) { if (input.files && input.files[0]) console.log("Ficheiro BI anexado."); }
+
+        function showView(viewId) {
+            document.querySelectorAll('.app-view').forEach(view => { view.style.display = 'none'; });
+            const selectedView = document.getElementById(viewId); if (selectedView) selectedView.style.display = 'flex';
+            if(viewId === 'otpView') document.getElementById('otpCodeBox').innerText = gerarCodigoValidacao();
+            if(viewId === 'workerDashboardView') switchWorkerTab('codigo');
+            if(viewId === 'adminDashboardView') { renderAdminUsers(); renderBiVault(); renderAdminFeedbacks(); populateAdminChatSelector(); }
+            updateWalletDisplays();
+        }
+
+        function updateWalletDisplays() {
+            const db = obterBancoCentral();
+            const currentSession = localStorage.getItem('ntiro_session');
+            const workerId = localStorage.getItem('ntiro_current_user_id');
+
+            if(currentSession === 'trabalhador' && workerId) {
+                const worker = db.find(u => u.id == workerId);
+                if(worker) {
+                    NtiroFinance.inicializarCamposFinanceiros(worker);
+                    document.getElementById('lblWorkerSaldoReal').innerText = `${worker.saldo_mt.toFixed(2)} MT`;
+                    document.getElementById('lblWorkerPromoStatus').innerText = worker.modo_pago_active ? 
+                        "Estatuto: Regime Pago por Tarefa ativo (Taxa fixa de 50.00 MT)." : 
+                        `Estatuto: Aproveite a sua tarefa promocional gratuita restante (${worker.tarefas_gratuitas_restantes}).`;
+                }
+            }
+            if(currentSession && currentSession !== 'trabalhador' && currentSession !== 'admin') {
+                const target = document.getElementById('profileHighlightedWalletTarget');
+                if(target) {
+                    target.innerHTML = `
+                        <p style="font-size: 0.75rem; font-weight: 700; color: var(--success); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.4rem;">📊 ESTADO DA CONTA E DEPÓSITOS</p>
+                        <div class="wallet-banner wallet-banner-highlighted-profile">
+                            <p style="font-size: 0.82rem; color: var(--text-primary); line-height: 1.4; margin-bottom: 10px;">Aproveite a segurança integrada regional do Ntiro para submeter as suas requisições!</p>
+                            <div class="wallet-deposit-info" style="border-left-color: var(--bg-accent);">
+                                <p style="font-size: 0.75rem;">Para suporte a pagamentos corporativos, utilize as vias oficiais:</p>
+                                <p style="font-size: 0.75rem;"><span class="gateway-badge badge-mpesa">M-Pesa</span> 846771816 | <span class="gateway-badge badge-mkesh">mKesh</span> 829336878</p>
+                            </div>
+                        </div>`;
+                }
+            }
+        }
+
+        function renderCategoriasCliente() {
+            const container = document.getElementById('storeList'); if(!container) return; container.innerHTML = "";
+            baseServicosMãe.forEach(servico => {
+                const card = document.createElement('div'); card.className = "ntiro-card";
+                card.innerHTML = `
+                    <span class="card-tag">Categoria Mãe</span>
+                    <h4 class="card-title">${servico.titulo}</h4>
+                    <p class="card-desc">${servico.desc}</p>
+                    <div class="card-row-action"><button class="action-select-btn" onclick="expandirSubcategorias('${servico.id}')">Ver Subcategorias</button></div>
+                    <div class="sub-services-list" id="subs-container-${servico.id}" style="display: none;"></div>`;
+                container.appendChild(card);
+            });
+        }
+
+        function expandirSubcategorias(servicoId) {
+            const targetData = baseServicosMãe.find(s => s.id === servicoId);
+            const subContainer = document.getElementById(`subs-container-${servicoId}`);
+            if(subContainer.style.display === 'flex') { subContainer.style.display = 'none'; return; }
+            subContainer.innerHTML = ""; subContainer.style.display = 'flex'; subContainer.style.flexDirection = 'column';
+
+            targetData.subs.forEach(sub => {
+                const div = document.createElement('div'); div.className = "sub-service-item";
+                if(sub === "Lavar os cães") {
+                    div.innerHTML = `
+                        <div style="width: 100%; margin-bottom: 4px;"><strong>${sub}</strong></div>
+                        <input type="text" id="caoTamanho" class="form-control" placeholder="Tamanho do cão" style="padding:4px; font-size:0.8rem; margin-bottom:4px;">
+                        <input type="text" id="caoIdade" class="form-control" placeholder="Idade" style="padding:4px; font-size:0.8rem; margin-bottom:6px;">
+                        <button class="action-select-btn" style="align-self:flex-end;" onclick="exibirTrabalhadoresAtivos('${servicoId}', '${sub}')">Selecionar Profissional</button>`;
+                } else if(servicoId === "s4") {
+                    div.innerHTML = `
+                        <div style="width: 100%; margin-bottom: 4px;"><strong>Lista de Compras Pretendidas</strong></div>
+                        <textarea id="txtEspecificacaoCompras" class="form-control" placeholder="Especifique detalhadamente..." style="padding:6px; font-size:0.8rem; margin-bottom:6px; resize:none; height:60px;"></textarea>
+                        <button class="action-select-btn" style="align-self:flex-end;" onclick="exibirTrabalhadoresAtivos('${servicoId}', 'Compra e entrega')">Selecionar Trabalhador Online</button>`;
+                } else {
+                    div.innerHTML = `<span>${sub}</span><button class="action-select-btn" style="padding: 2px 6px; font-size: 0.7rem;" onclick="exibirTrabalhadoresAtivos('${servicoId}', '${sub}')">Selecionar</button>`;
+                }
+                subContainer.appendChild(div);
+            });
+        }
+
+        function exibirTrabalhadoresAtivos(servicoId, subNome) {
+            const subContainer = document.getElementById(`subs-container-${servicoId}`);
+            let workerDiv = document.getElementById(`worker-list-${servicoId}`);
+            if(!workerDiv) {
+                workerDiv = document.createElement('div'); workerDiv.id = `worker-list-${servicoId}`;
+                workerDiv.style.marginTop = "10px"; workerDiv.style.padding = "8px"; workerDiv.style.background = "rgba(0,0,0,0.3)"; workerDiv.style.borderRadius = "8px";
+                subContainer.appendChild(workerDiv);
+            }
+            
+            let detalhesTarefaExtra = "";
+            if(subNome === "Lavar os cães") {
+                detalhesTarefaExtra = ` (Tamanho: ${document.getElementById('caoTamanho').value || "M"}, Idade: ${document.getElementById('caoIdade').value || "1"})`;
+            } else if(servicoId === "s4") {
+                detalhesTarefaExtra = ` [Pedido: ${document.getElementById('txtEspecificacaoCompras').value || "Geral"}]`;
+            }
+
+            pedidoAtualSobFiltro = { servico: subNome + detalhesTarefaExtra, clienteTipo: dadosClienteAtivo.tipo, localizacao: dadosClienteAtivo.localizacaoExata };
+            const db = obterBancoCentral();
+            const trabalhadoresOnline = db.filter(u => u.tipo === "Trabalhador" && u.estado === "Ativo" && u.is_online);
+
+            if (trabalhadoresOnline.length === 0) {
+                workerDiv.innerHTML = `<p style="font-size: 0.8rem; color: var(--text-muted);">Nenhum trabalhador online de momento em Maputo/Matola.</p>`;
+                return;
+            }
+
+            workerDiv.innerHTML = `<p style="font-size: 0.75rem; color: var(--bg-accent); font-weight: bold; margin-bottom: 6px;">Profissionais Disponíveis:</p>`;
+            trabalhadoresOnline.forEach(w => {
+                const row = document.createElement('div');
+                row.style = "display: flex; justify-content: space-between; align-items: center; background: var(--bg-main); padding: 8px; border-radius: 6px; margin-bottom: 5px;";
+                row.innerHTML = `
+                    <div><span style="font-size: 0.85rem; font-weight: bold; color: var(--text-primary);">${w.nome}</span><span style="color: var(--success); font-size: 0.7rem; font-weight: bold; margin-left: 5px;">🟢 Online</span></div>
+                    <button class="action-select-btn" style="font-size: 0.7rem; padding: 4px 8px;" onclick="enviarNotificacaoPushTrabalhador(${w.id}, '${w.nome}')">Contratar via Push</button>`;
+                workerDiv.appendChild(row);
+            });
+        }
+
+        function enviarNotificacaoPushTrabalhador(idTrabalhador, nomeTrabalhador) {
+            SistemaAlertas.sucessoGeral(`Notificação push disparada para o terminal de ${nomeTrabalhador}!`);
+            const simulationBox = document.getElementById('workerPushSimulation');
+            const simulationDetails = document.getElementById('workerPushDetails');
+            if(simulationBox) {
+                simulationBox.style.display = 'block';
+                simulationBox.setAttribute('data-target-worker-id', idTrabalhador);
+                simulationDetails.innerHTML = `
+                    <strong>Trabalhador Alvo:</strong> ${nomeTrabalhador}<br>
+                    <strong>Trabalho Solicitado:</strong> ${pedidoAtualSobFiltro.servico}<br>
+                    <strong>📍 Localização:</strong> <span style="color: var(--bg-accent); font-weight: bold;">${pedidoAtualSobFiltro.localizacao}</span>
+                `;
+            }
+        }
+
+        function responderPedidoPush(aceitou) {
+            const simulationBox = document.getElementById('workerPushSimulation');
+            const targetWorkerId = parseInt(simulationBox.getAttribute('data-target-worker-id')) || parseInt(localStorage.getItem('ntiro_current_user_id'));
+            simulationBox.style.display = 'none';
+
+            if(aceitou) {
+                if(!NtiroFinance.validarAcessoNovaTarefa(targetWorkerId)) return; 
+
+                NtiroFinance.debitarTarefaConcluida(targetWorkerId, Math.floor(Math.random() * 500));
+                AudioSynthesizer.triggerSuccess(perfilAtualAtivo);
+                alert("✅ Você ACEITOU o trabalho. Fluxo financeiro processado e gravado com sucesso!");
+                
+                servicosConcluidosTrabalhador.push({
+                    id: Math.floor(1000 + Math.random() * 9000),
+                    tarefa: pedidoAtualSobFiltro.servico || "Trabalho Geral Integrado",
+                    cliente: pedidoAtualSobFiltro.clienteTipo || "Particular",
+                    local: pedidoAtualSobFiltro.localizacao || "Maputo",
+                    data: new Date().toLocaleTimeString()
+                });
+                
+                logisticaStatusAtual = 1; atualizarLinhaDoTempo(); renderHistoricoTrabalhador(); updateWalletDisplays();
+            } else {
+                AudioSynthesizer.triggerAlert(perfilAtualAtivo); alert("❌ Você RECUSOU a tarefa.");
+            }
+        }
+
+        function renderHistoricoTrabalhador() {
+            const container = document.getElementById('workerServicesHistoryContainer'); if(!container) return;
+            if(servicosConcluidosTrabalhador.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; margin-top: 20px;">Nenhum trabalho gravado de momento.</p>`;
+                return;
+            }
+            container.innerHTML = "";
+            servicosConcluidosTrabalhador.forEach(s => {
+                const item = document.createElement('div'); item.className = "service-history-item";
+                item.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span style="color:var(--bg-accent); font-weight:bold;">Ordem: #${s.id}</span><span style="color:var(--success); font-size:0.75rem; font-weight:bold;">✓ Concluído</span></div>
+                    <p style="color:var(--text-primary); font-weight:600;">${s.tarefa}</p>
+                    <p style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">📍 ${s.local}</p>`;
+                container.appendChild(item);
+            });
+        }
+
+        function atualizarLinhaDoTempo() {
+            document.querySelectorAll('.timeline-step').forEach(step => step.classList.remove('active', 'completed'));
+            if(logisticaStatusAtual === 1) document.getElementById('step1').classList.add('active');
+            else if(logisticaStatusAtual === 2) { document.getElementById('step1').classList.add('completed'); document.getElementById('step2').classList.add('active'); }
+            else if(logisticaStatusAtual === 3) { document.getElementById('step1').classList.add('completed'); document.getElementById('step2').classList.add('completed'); document.getElementById('step3').classList.add('completed', 'active'); }
+        }
+
+        function avancarLogistica() { logisticaStatusAtual = logisticaStatusAtual >= 3 ? 1 : logisticaStatusAtual + 1; AudioSynthesizer.triggerSuccess(perfilAtualAtivo); atualizarLinhaDoTempo(); }
+
+        function filterCategory(cat) {
+            const mainContent = document.getElementById('clientDynamicContent'); const profileSec = document.getElementById('clientProfileSection');
+            const inboxChatContainer = document.getElementById('clientInboxContainer'); const deliverySection = document.getElementById('deliveryTrackingSection'); const storeList = document.getElementById('storeList');
+            document.querySelectorAll('#dashboardTabs .tab-btn').forEach(btn => btn.classList.remove('active'));
+            inboxChatContainer.style.display = 'none'; deliverySection.style.display = 'none'; storeList.style.display = 'none';
+            
+            if (cat === 'perfil') {
+                document.getElementById('tabClientPerfil').classList.add('active'); mainContent.style.display = 'none'; profileSec.style.display = 'flex'; updateWalletDisplays();
+            } else if (cat === 'entrega') {
+                document.getElementById('tabEntrega').classList.add('active'); mainContent.style.display = 'flex'; profileSec.style.display = 'none'; deliverySection.style.display = 'block'; atualizarLinhaDoTempo();
+            } else if (cat === 'suporte') {
+                document.getElementById('tabSuporte').classList.add('active'); mainContent.style.display = 'flex'; profileSec.style.display = 'none'; inboxChatContainer.style.display = 'block';
+            } else {
+                document.getElementById('tabServicos').classList.add('active'); mainContent.style.display = 'flex'; profileSec.style.display = 'none'; storeList.style.display = 'block'; renderCategoriasCliente();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedMode = localStorage.getItem('ntiro_theme_mode') || 'aleatorio';
+            if(savedMode === 'aleatorio') { isAleatorioAtivo = true; aplicarPerfilAleatorio(); }
+            else { isAleatorioAtivo = false; setAppThemeProfile(savedMode); }
+            setTimeout(() => { document.getElementById('splashScreen').style.display = 'none'; document.getElementById('motivationSlides').style.display = 'flex'; }, 1000);
+        });
+
+        document.getElementById('btnNextSlide').addEventListener('click', () => { AudioSynthesizer.init(); document.getElementById('motivationSlides').style.display = 'none'; showView('initialQuestionView'); });
+
+        function handleLogin(e) {
+            e.preventDefault(); const user = document.getElementById('loginUser').value.trim(); const pass = document.getElementById('loginPass').value;
+            if(isAleatorioAtivo) aplicarPerfilAleatorio();
+            if (user.toLowerCase() === 'admin') { localStorage.setItem('ntiro_session', 'admin'); setupDashboard('Admin Hub', 'A'); showView('adminDashboardView'); return; } 
+            
+            const db = obterBancoCentral();
+            let contaEncontrada = db.find(u => u.nome.toLowerCase() === user.toLowerCase());
+            if (!contaEncontrada) { SistemaAlertas.erroValidacao("Conta inexistente ou não registada formalmente."); return; }
+            if (contaEncontrada.pass !== pass) { SistemaAlertas.erroValidacao("Palavra-passe incorreta."); return; }
+
+            if (contaEncontrada.tipo === "Trabalhador") {
+                contaEncontrada.is_online = true; salvarNoBancoCentral(db);
+                localStorage.setItem('ntiro_session', 'trabalhador');
+                localStorage.setItem('ntiro_current_user_id', contaEncontrada.id);
+                localStorage.setItem('ntiro_current_user_name', contaEncontrada.nome);
+                setupDashboard(contaEncontrada.nome, contaEncontrada.nome.charAt(0).toUpperCase()); showView('workerDashboardView');
+            } else {
+                localStorage.setItem('ntiro_session', contaEncontrada.tipo.toLowerCase());
+                dadosClienteAtivo = { nome: contaEncontrada.nome, tipo: contaEncontrada.tipo, localizacaoExata: contaEncontrada.morada || "Maputo / Matola" };
+                setupDashboard(contaEncontrada.nome, contaEncontrada.nome.charAt(0).toUpperCase()); showView('clientDashboardView'); filterCategory('servicos');
+            }
+        }
+
+        function setupDashboard(name, initial) { document.getElementById('globalHeader').style.display = 'flex'; document.getElementById('welcomeUser').innerHTML = `Olá, <strong>${name}!</strong>`; document.getElementById('userAvatar').innerText = initial; }
+
+        function logout() {
+            const currentSession = localStorage.getItem('ntiro_session'); const currentUserId = localStorage.getItem('ntiro_current_user_id');
+            if(currentSession === 'trabalhador' && currentUserId) {
+                const db = obterBancoCentral(); let worker = db.find(u => u.id == currentUserId); if(worker) worker.is_online = false; salvarNoBancoCentral(db);
+            }
+            localStorage.removeItem('ntiro_session'); localStorage.removeItem('ntiro_current_user_id'); localStorage.removeItem('ntiro_current_user_name');
+            document.getElementById('globalHeader').style.display = 'none'; if(isAleatorioAtivo) aplicarPerfilAleatorio();
+            showView('initialQuestionView');
+        }
+
+        function renderBiVault() {
+            const container = document.getElementById("adminBiVaultContainer"); if(!container) return; container.innerHTML = "";
+            obterBancoCentral().forEach(u => {
+                const item = document.createElement("div"); item.className = "bi-vault-item";
+                item.innerHTML = `<div class="bi-info-block"><h5>${u.nome}</h5><p>Tipo: ${u.tipo} | Estado: ${u.estado}</p></div><span class="size-indicator size-ok">${u.biTamanho || "120 KB"}</span>`;
+                container.appendChild(item);
+            });
+        }
+
+        function renderAdminFeedbacks() {
+            const container = document.getElementById("adminFeedbackContainer"); if(!container) return; container.innerHTML = "";
+            const feedbacks = obterFeedbacksBanco();
+            if(feedbacks.length === 0) { container.innerHTML = `<p style="color: var(--text-muted); text-align: center; font-size: 0.85rem; padding-top: 30px;">Nenhuma sondagem registada.</p>`; return; }
+            feedbacks.sort((a, b) => a.nomeUser.localeCompare(b.nomeUser));
+            feedbacks.forEach(f => {
+                const card = document.createElement("div"); card.className = "feedback-card-cyber";
+                let estrelasStr = "★".repeat(f.satisfacao) + "☆".repeat(5 - f.satisfacao);
+                let intentLabel = f.intencao_deposito === "sim_ja" ? "Sim, carregar já" : (f.intencao_deposito === "sim_depois" ? "Mais tarde" : "Tem dúvidas");
+                let intentClass = f.intencao_deposito === "sim_ja" ? "intent-sim" : (f.intencao_deposito === "sim_depois" ? "intent-depois" : "intent-nao");
+                card.innerHTML = `
+                    <div class="feedback-card-header"><span class="feedback-user-title">👤 ${f.nomeUser}</span><span class="feedback-task-badge">#TAR-Geral</span></div>
+                    <div class="feedback-score-stars">${estrelasStr}</div>
+                    <p class="feedback-message-body">"${f.comentario || 'Sem comentários.'}"</p>
+                    <div class="feedback-card-footer"><span>Data: ${f.criado_em}</span><div>Depósito: <span class="feedback-intent-tag ${intentClass}">${intentLabel}</span></div></div>`;
+                container.appendChild(card);
+            });
+        }
+
+        function populateAdminChatSelector() {
+            const selector = document.getElementById("adminChatUserSelector"); if(!selector) return; selector.innerHTML = '<option value="">Selecione um remetente...</option>';
+            obterBancoCentral().forEach(u => {
+                const opt = document.createElement("option"); opt.value = u.id; opt.innerText = u.nome; selector.appendChild(opt);
+            });
+        }
+
+        function abrirChatNoAdmin(idInscrito) { if(!idInscrito) return; idUtilizadorChatAtivoAdmin = idInscrito; document.getElementById('idAdminChatInput').disabled = false; document.getElementById('adminChatSendBtn').disabled = false; renderConversaNaAbaAdmin(); }
+        function renderConversaNaAbaAdmin() { const box = document.getElementById('adminChatMessages'); box.innerHTML = ""; mensagensInbox.forEach(m => { const bubble = document.createElement('div'); bubble.className = `msg-bubble ${m.remetente === 'admin' ? 'msg-user' : 'msg-admin'}`; bubble.innerText = m.texto; box.appendChild(bubble); }); }
+        function sendAdminMessage() { const inp = document.getElementById('idAdminChatInput'); if(!inp.value.trim()) return; mensagensInbox.push({ idInscrito: idUtilizadorChatAtivoAdmin, remetente: "admin", texto: inp.value.trim(), lida: true }); inp.value = ""; renderConversaNaAbaAdmin(); AudioSynthesizer.triggerSuccess(perfilAtualAtivo); }
+        function switchAdminTab(tabId) { document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active')); document.getElementById(tabId).classList.add('active'); if(tabId === 'secFeedbacks') renderAdminFeedbacks(); if(tabId === 'secUtilizadores') renderAdminUsers(); }
+
+        function renderAdminUsers() {
+            const tbody = document.getElementById("adminUsersTableBody"); if(!tbody) return; tbody.innerHTML = "";
+            obterBancoCentral().forEach(u => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${u.id}</td><td><strong>${u.nome}</strong></td><td>${u.tipo}</td><td>${u.estado} ${u.tipo === 'Trabalhador' && u.is_online ? '<span style="color:var(--success);">●</span>' : ''}</td>
+                    <td>
+                        <select class="admin-action-select" onchange="executarAcaoAdmin(${u.id}, this)">
+                            <option value="" selected disabled>⚙️ Definir</option>
+                            <option value="Activar">Activar</option>
+                            <option value="Suspender">Suspender</option>
+                            <option value="Remover">Remover</option>
+                        </select>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function executarAcaoAdmin(id, selectElement) {
+            const acao = selectElement.value; if(!acao) return;
+            let db = obterBancoCentral(); let usuario = db.find(u => u.id === id);
+            if(acao === "Activar" && usuario) { usuario.estado = "Ativo"; SistemaAlertas.sucessoGeral(`Conta de ${usuario.nome} Ativa.`); }
+            else if(acao === "Suspender" && usuario) { usuario.estado = "Suspenso"; SistemaAlertas.avisoSeguranca(`Conta de ${usuario.nome} Suspensa.`); }
+            else if(acao === "Remover") db = db.filter(u => u.id !== id);
+            salvarNoBancoCentral(db); renderAdminUsers();
+        }
+        
+        function handleRegister(e) { 
+            e.preventDefault(); 
+            const uType = document.querySelector('input[name="utype"]:checked').value;
+            objetoCadastroTemporario = {
+                id: Math.floor(100 + Math.random() * 900), nome: document.getElementById('regName').value.trim(), morada: document.getElementById('regAddress').value.trim(),
+                tipo: uType, pass: document.getElementById('regPassword').value, estado: "Ativo", biTamanho: "135 KB", is_online: (uType === "Trabalhador"), saldo_mt: 0.00, tarefas_gratuitas_restantes: 1, modo_pago_active: false
+            };
+            if(objetoCadastroTemporario.pass !== document.getElementById('regConfirmPassword').value) { SistemaAlertas.erroValidacao("As palavras-passe não coincidem."); return; }
+            showView('otpView'); 
+        }
+        
+        function verifyOTP() { 
+            if(document.getElementById('otpInput').value.trim() === localStorage.getItem('ntiro_validation_code')) {
+                if (objetoCadastroTemporario) {
+                    const db = obterBancoCentral(); db.push(objetoCadastroTemporario); salvarNoBancoCentral(db);
+                    localStorage.setItem('ntiro_session', objetoCadastroTemporario.tipo.toLowerCase());
+                    localStorage.setItem('ntiro_current_user_id', objetoCadastroTemporario.id);
+                    localStorage.setItem('ntiro_current_user_name', objetoCadastroTemporario.nome);
+                    setupDashboard(objetoCadastroTemporario.nome, objetoCadastroTemporario.nome.charAt(0).toUpperCase()); objetoCadastroTemporario = null; 
+                }
+                SistemaAlertas.sucessoGeral("Conta validada com sucesso!");
+                if (localStorage.getItem('ntiro_session') === 'trabalhador') showView('workerDashboardView');
+                else { showView('clientDashboardView'); filterCategory('servicos'); }
+            } else { SistemaAlertas.erroValidacao("Código incorreto."); }
+        }
+
+        function processAdminRecharge() {
+            const uid = parseInt(document.getElementById('rechargeUserId').value);
+            const amt = parseFloat(document.getElementById('rechargeAmount').value);
+            const tx = document.getElementById('rechargeTxCode').value.trim();
+
+            if(!uid || !amt || !tx) { SistemaAlertas.erroValidacao("Preencha todos os campos de auditoria."); return; }
+            
+            let db = obterBancoCentral();
+            let usuario = db.find(u => u.id === uid);
+            if(!usuario) { SistemaAlertas.erroValidacao("ID de utilizador não encontrado."); return; }
+
+            NtiroFinance.inicializarCamposFinanceiros(usuario);
+            usuario.saldo_mt += amt;
+            if(usuario.estado === "Suspenso") usuario.estado = "Ativo";
+
+            salvarNoBancoCentral(db);
+            SistemaAlertas.sucessoGeral(`Carregamento de ${amt.toFixed(2)} MT inserido com sucesso para ${usuario.nome}.`);
+            document.getElementById('rechargeUserId').value = ""; document.getElementById('rechargeAmount').value = ""; document.getElementById('rechargeTxCode').value = "";
+        }
+
+        function toggleOption(id) { const el = document.getElementById(id); el.style.display = (el.style.display === "none") ? "block" : "none"; }
+        function openSOS() { document.getElementById('sosModal').style.display = 'flex'; AudioSynthesizer.triggerAlert(perfilAtualAtivo); }
+        function closeSOS() { document.getElementById('sosModal').style.display = 'none'; }
+        
+        function switchWorkerTab(targetTab) { 
+            document.getElementById('contentWorkerCodigo').style.display = 'none'; document.getElementById('contentWorkerServicos').style.display = 'none';
+            document.getElementById('contentWorkerPerfil').style.display = 'none'; document.getElementById('contentWorkerInbox').style.display = 'none';
+            document.querySelectorAll('#workerDashboardView .tab-btn').forEach(b => b.classList.remove('active'));
+            
+            if(targetTab === 'codigo') {
+                document.getElementById('contentWorkerCodigo').style.display='flex'; document.getElementById('btnTabCod').classList.add('active');
+                document.getElementById('workerOtpCodeDisplay').innerText = localStorage.getItem('ntiro_validation_code') || gerarCodigoValidacao();
+            }
+            if(targetTab === 'servicos') {
+                document.getElementById('contentWorkerServicos').style.display='flex'; document.getElementById('btnTabServicos').classList.add('active'); renderHistoricoTrabalhador();
+                if(servicosConcluidosTrabalhador.length >= 1) document.getElementById('feedbackSurveySection').style.display = 'block';
+            }
+            if(targetTab === 'perfil') {
+                document.getElementById('contentWorkerPerfil').style.display='flex'; document.getElementById('btnTabPerfil').classList.add('active'); updateWalletDisplays();
+            }
+            if(targetTab === 'inbox') {
+                document.getElementById('contentWorkerInbox').style.display='flex'; document.getElementById('btnTabWorkerInbox').classList.add('active'); renderConversaTrabalhador();
+            } 
+        }
+
+        function submeterFeedback(e) {
+            e.preventDefault();
+            const dadosFeedback = {
+                nomeUser: localStorage.getItem('ntiro_current_user_name') || 'Trabalhador',
+                tarefa: "Tarefa Concluída", satisfacao: parseInt(document.getElementById('feedSatisfacao').value),
+                intencao_deposito: document.querySelector('input[name="feedDeposito"]:checked').value,
+                comentario: document.getElementById('feedComentario').value.trim(), criado_em: new Date().toLocaleDateString('pt-PT')
+            };
+            salvarFeedbackBanco(dadosFeedback); AudioSynthesizer.triggerSuccess(perfilAtualAtivo);
+            alert("✅ Sondagem gravada!"); document.getElementById('feedbackSurveySection').style.display = 'none'; switchWorkerTab('perfil');
+        }
+        
+        function renderConversaTrabalhador() { const box = document.getElementById('workerChatMessages'); box.innerHTML = ""; mensagensInbox.forEach(m => { const bubble = document.createElement('div'); bubble.className = `msg-bubble ${m.remetente === 'admin' ? 'msg-admin' : 'msg-user'}`; bubble.innerText = m.texto; box.appendChild(bubble); }); }
+        function sendWorkerMessage() { const inp = document.getElementById('workerChatInput'); if(!inp.value.trim()) return; mensagensInbox.push({ idInscrito: 101, remetente: "user", texto: inp.value.trim(), lida: false }); inp.value = ""; renderConversaTrabalhador(); AudioSynthesizer.triggerSuccess(perfilAtualAtivo); }
+        function sendClientMessage() { const inp = document.getElementById('clientChatInput'); if(!inp.value.trim()) return; mensagensInbox.push({ idInscrito: 102, remetente: "user", texto: inp.value.trim(), lida: false }); const box = document.getElementById('clientChatMessages'); const b = document.createElement('div'); b.className = "msg-bubble msg-user"; b.innerText = inp.value; box.appendChild(b); inp.value = ""; AudioSynthesizer.triggerSuccess(perfilAtualAtivo); }
+    </script>
+</body>
+</html>
